@@ -1,0 +1,13 @@
+# Output files
+*.pptx
+
+# Test files
+tests/
+
+# Environment
+.env
+venv/
+
+# Python
+__pycache__/
+*.pyc
