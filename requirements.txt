@@ -1,4 +1,4 @@
 python-pptx>=0.6.21
-litellm>=1.0.0
+openai>=2.0,<3
 mistune>=3.0.0
 python-dotenv>=1.0.0

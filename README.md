@@ -2,10 +2,6 @@
 
 Convert Markdown files to PowerPoint presentations, with optional AI-powered refinement.
 
-## Requirements
-
-This tool requires a [LiteLLM proxy](https://docs.litellm.ai/docs/proxy/quick_start). Direct OpenAI/Anthropic API keys are not supported.
-
 ## Installation
 
 ```bash
@@ -16,18 +12,11 @@ pip install -r requirements.txt
 
 ## Configuration
 
-Copy `.env.example` to `.env` and configure your LiteLLM proxy:
-
-```bash
-cp .env.example .env
-```
-
-Set your proxy URL and API key in `.env`:
-
-```
-LITELLM_API_KEY=your-proxy-api-key
-LITELLM_API_BASE=https://your-litellm-proxy.example.com
-```
+Basic conversion works offline. For interactive mode, create a dedicated md2ppt
+key in [Gateway Admin](https://gateway-admin.aitools.corp.fisherpaykel.com/keys).
+Set `MD2PPT_GATEWAY_KEY` in the environment or a private `.env` file.
+Alternatively, store the key alone in `~/.config/md2ppt/gateway.key` with mode 600.
+The default model is `claude-sonnet-5-5`.
 
 ## Usage
 
@@ -52,7 +41,7 @@ python md2ppt.py slides.md -o presentation.pptx
 Use a different model:
 
 ```bash
-python md2ppt.py slides.md -i -m anthropic/claude-sonnet-4-5
+python md2ppt.py slides.md -i -m gemini-3.8-flash
 ```
 
 ## Markdown Format
