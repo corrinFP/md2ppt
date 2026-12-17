@@ -2,13 +2,7 @@
 """
 md2ppt - Convert Markdown files to PowerPoint presentations.
 
-This tool is designed for use with a LiteLLM proxy. You must have access to a
-LiteLLM proxy server and configure the environment variables below. Direct
-OpenAI/Anthropic API keys are not supported - all requests go through your proxy.
-
-Environment variables:
-    LITELLM_API_KEY: API key for your LiteLLM proxy
-    LITELLM_API_BASE: Base URL for your LiteLLM proxy
+Interactive refinement uses the corporate AI gateway.
 """
 
 import argparse
@@ -16,7 +10,7 @@ import json
 import os
 from pathlib import Path
 
-import litellm
+from openai import OpenAI
 import mistune
 from dotenv import load_dotenv
 from pptx import Presentation
@@ -25,20 +19,18 @@ from pptx.util import Inches, Pt
 load_dotenv()
 
 
-DEFAULT_MODEL = "gpt-5.1"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 
 
-def get_litellm_config() -> dict:
-    """Get LiteLLM configuration from environment variables."""
-    config = {}
-
-    if api_key := os.environ.get("LITELLM_API_KEY"):
-        config["api_key"] = api_key
-
-    if api_base := os.environ.get("LITELLM_API_BASE"):
-        config["api_base"] = api_base
-
-    return config
+def gateway_client() -> OpenAI:
+    key = os.getenv("MD2PPT_GATEWAY_KEY", "").strip()
+    if not key:
+        key_path = Path.home() / ".config/md2ppt/gateway.key"
+        if key_path.is_file():
+            key = key_path.read_text().strip()
+    if not key:
+        raise ValueError("Interactive refinement requires a dedicated MD2PPT_GATEWAY_KEY")
+    return OpenAI(api_key=key, base_url="https://gateway-v2.aitools.corp.fisherpaykel.com/v1")
 
 
 def generate_questions(content: str, model: str = DEFAULT_MODEL) -> list[dict]:
@@ -62,11 +54,9 @@ Markdown content:
 Return ONLY valid JSON, no other text."""
 
     try:
-        response = litellm.completion(
+        response = gateway_client().chat.completions.create(
             model=model,
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.7,
-            **get_litellm_config(),
         )
 
         response_text = response.choices[0].message.content.strip()
@@ -110,11 +100,9 @@ Instructions:
 Return ONLY the improved markdown, no explanations."""
 
     try:
-        response = litellm.completion(
+        response = gateway_client().chat.completions.create(
             model=model,
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.7,
-            **get_litellm_config(),
         )
 
         result = response.choices[0].message.content.strip()
